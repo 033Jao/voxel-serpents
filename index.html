@@ -11,43 +11,36 @@ const skinLooks=[{accent:0xffb04a,eye:0xfff0b0,crest:0xff5738},{accent:0x8eeaff,
   let group=new T.Group();scene.add(group);
   let look=skinLooks[skinIndex%4],m=material(c,.28),accent=material(look.accent,.38);
   const palettes=[
-    {skin:0xf2c5a2,hair:0xff633d,shirt:0x29233d,trim:0xffb34f},
-    {skin:0xf3d8c2,hair:0x9deaff,shirt:0x263e70,trim:0xb8f5ff},
-    {skin:0xd9b7a2,hair:0x29243d,shirt:0x34264f,trim:0xb28aff},
-    {skin:0xf1c9a4,hair:0xffd65e,shirt:0x30394c,trim:0xffa51f}
+    {skin:0xf2c5a2,hair:0xff633d,trim:0xffb34f},
+    {skin:0xf3d8c2,hair:0x9deaff,trim:0xb8f5ff},
+    {skin:0xd9b7a2,hair:0x29243d,trim:0xb28aff},
+    {skin:0xf1c9a4,hair:0xffd65e,trim:0xffa51f}
   ];
-  const p=palettes[skinIndex%4],skin=material(p.skin,.08),hair=material(p.hair,.32),shirt=material(p.shirt,.22),trim=material(p.trim,.42);
+  const p=palettes[skinIndex%4],skin=material(p.skin,.08),hair=material(p.hair,.32),trim=material(p.trim,.42);
   const avatar=new T.Group();group.add(avatar);
   function cube(parent,w,h,d,mat,x,y,z){let o=new T.Mesh(new T.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
-  cube(avatar,.78,.78,.42,skin,0,1.42,0);
-  cube(avatar,.84,.22,.48,hair,0,1.88,.015);
-  cube(avatar,.2,.4,.45,hair,-.3,1.69,-.015);
-  cube(avatar,.2,.4,.45,hair,.3,1.69,-.015);
-  cube(avatar,.3,.28,.22,hair,-.25,1.98,.02);
-  cube(avatar,.3,.22,.22,hair,.08,2.02,.02);
-  cube(avatar,.22,.18,.2,hair,.28,1.96,.02);
-  cube(avatar,.18,.3,.12,hair,-.37,1.43,-.02);
-  cube(avatar,.18,.3,.12,hair,.37,1.43,-.02);
-  cube(avatar,.13,.13,.07,skin,-.43,1.42,-.01);
-  cube(avatar,.13,.13,.07,skin,.43,1.42,-.01);
+  // Cabeça de personagem anime, sem tronco ou membros: ela nasce diretamente do corpo da serpente.
+  cube(avatar,.78,.78,.62,skin,0,.88,0);
+  // Cabelo em mechas voxel e franja.
+  cube(avatar,.84,.22,.68,hair,0,1.27,-.015);
+  cube(avatar,.2,.4,.62,hair,-.3,1.08,-.015);
+  cube(avatar,.2,.4,.62,hair,.3,1.08,-.015);
+  cube(avatar,.3,.28,.3,hair,-.25,1.36,.02);
+  cube(avatar,.3,.22,.3,hair,.08,1.4,.02);
+  cube(avatar,.22,.18,.28,hair,.28,1.34,.02);
+  // Olhos, sobrancelhas e boca voltados para a direção de movimento (+Z).
   for(const side of [-1,1]){
-    cube(avatar,.2,.13,.07,trim,side*.19,1.54,-.224);
-    cube(avatar,.13,.16,.055,material(look.eye,.7),side*.19,1.39,-.238);
-    cube(avatar,.055,.12,.035,black,side*.19,1.39,-.27);
-    cube(avatar,.22,.08,.08,hair,side*.2,1.66,-.22);
+    cube(avatar,.2,.09,.07,trim,side*.19,1.04,.322);
+    cube(avatar,.13,.17,.07,material(look.eye,.7),side*.19,.91,.337);
+    cube(avatar,.055,.12,.035,black,side*.19,.91,.378);
+    cube(avatar,.22,.08,.12,hair,side*.2,1.17,.27);
   }
-  cube(avatar,.16,.035,.035,material(0x713d43),0,1.19,-.226);
-  cube(avatar,.48,.18,.34,skin,0,1.02,0);
-  cube(avatar,.78,.58,.48,shirt,0,.66,0);
-  cube(avatar,.84,.16,.5,trim,0,.92,0);
-  cube(avatar,.18,.48,.4,shirt,-.48,.68,0);
-  cube(avatar,.18,.48,.4,shirt,.48,.68,0);
-  cube(avatar,.2,.18,.22,skin,-.48,.39,-.03);
-  cube(avatar,.2,.18,.22,skin,.48,.39,-.03);
-  cube(avatar,.14,.35,.06,trim,0,.66,-.252);
-  let head=avatar.children[0],body=[];
+  cube(avatar,.16,.035,.035,material(0x713d43),0,.7,.326);
+  // Pequenas placas laterais fazem a transição entre a cabeça e o corpo escamado.
+  cube(avatar,.72,.16,.54,m,0,.48,-.05);
+  let body=[];
   for(let i=0;i<12;i++){let b=new T.Mesh(box,i%3===0?accent:m);b.scale.set(.88,.66,.88);b.castShadow=true;group.add(b);body.push(b)}
-  let s={group,avatar,head,body,x,z,a:player?0:Math.random()*6.28,path:[],player,speed:player?7:4.5,ai:Math.random()*6,skinIndex};
+  let s={group,avatar,body,x,z,a:player?0:Math.random()*6.28,path:[],player,speed:player?7:4.5,ai:Math.random()*6,skinIndex};
   for(let i=0;i<100;i++)s.path.push(new T.Vector3(x,.3,z+i*.4));
   avatar.position.set(x,0,z);snakes.push(s);return s
 }
