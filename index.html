@@ -85,20 +85,20 @@ const skinLooks=[{accent:0xffb04a,eye:0xfff0b0,crest:0xff5738},{accent:0x8eeaff,
   const bodyGeo=new T.SphereGeometry(1,18,14);
   const bellyGeo=new T.SphereGeometry(1,14,10);
   for(let i=0;i<12;i++){
-    const taper=1;
+    
     const b=new T.Mesh(bodyGeo,i%4===0?accent:m);
-    b.scale.set(.57*taper,.39*taper,.68*taper);
+    b.scale.set(.57,.39,.68);
     b.castShadow=true;b.receiveShadow=true;group.add(b);
     const plate=new T.Mesh(bellyGeo,belly);
-    plate.scale.set(.39*taper,.115*taper,.49*taper);
-    plate.position.set(0,-.255*taper,.035);
+    plate.scale.set(.39,.115,.49);
+    plate.position.set(0,-.255,.035);
     plate.castShadow=true;b.add(plate);
     const left=new T.Mesh(bellyGeo,accent);
-    left.scale.set(.105*taper,.085*taper,.28*taper);
-    left.position.set(-.43*taper,.075*taper,0);
+    left.scale.set(.105,.085,.28);
+    left.position.set(-.43,.075,0);
     b.add(left);
     const right=left.clone();
-    right.position.x=.43*taper;
+    right.position.x= .43;
     b.add(right);
     body.push(b);
   }
@@ -110,20 +110,20 @@ const skinLooks=[{accent:0xffb04a,eye:0xfff0b0,crest:0xff5738},{accent:0x8eeaff,
 let me,bots=[],active=false,points=0,angle=0,boost=false;const $=id=>document.getElementById(id);function reset(){snakes.forEach(s=>scene.remove(s.group));snakes.length=0;me=snake(0,0,[0xff684f,0x54cfff,0x8759d8,0xffc447][selectedSkin],true,selectedSkin);me.shieldUntil=performance.now()+3000;me.shieldMesh.visible=true;bots=[];for(let i=0;i<6;i++)bots.push(snake((Math.random()-.5)*65,(Math.random()-.5)*65,colors[i+1],false,i%4));points=0;$('score').textContent='0';$('size').textContent='12 BLOCOS';$('rank').textContent='#1'}
 function grow(s){
   // Novos segmentos usam a mesma geometria orgânica dos segmentos iniciais.
-  const i=s.body.length, taper=1;
+  const i=s.body.length;
   const b=new T.Mesh(new T.SphereGeometry(1,18,14),s.body[0].material);
-  b.scale.set(.57*taper,.39*taper,.68*taper);
+  b.scale.set(.57,.39,.68);
   b.castShadow=true;b.receiveShadow=true;s.group.add(b);
   const bellyMat=material(0xf0d7c9,.12);
   const plate=new T.Mesh(new T.SphereGeometry(1,14,10),bellyMat);
-  plate.scale.set(.39*taper,.115*taper,.49*taper);
-  plate.position.set(0,-.255*taper,.035);b.add(plate);
+  plate.scale.set(.39,.115,.49);
+  plate.position.set(0,-.255,.035);b.add(plate);
   const accentMat=material(skinLooks[s.skinIndex%4].accent,.48);
   const sideGeo=new T.SphereGeometry(1,12,8);
   const left=new T.Mesh(sideGeo,accentMat);
-  left.scale.set(.105*taper,.085*taper,.28*taper);
-  left.position.set(-.43*taper,.075*taper,0);b.add(left);
-  const right=left.clone();right.position.x=.43*taper;b.add(right);
+  left.scale.set(.105,.085,.28);
+  left.position.set(-.43,.075,0);b.add(left);
+  const right=left.clone();right.position.x= .43;b.add(right);
   s.body.push(b);
   if(s.player){points+=10;$('score').textContent=points;$('size').textContent=s.body.length+' BLOCOS'}
 }function dropDeathFood(s){const amount=Math.max(4,Math.floor(s.body.length*.30));for(let i=0;i<amount;i++){const part=s.body[Math.min(s.body.length-1,Math.floor(i/amount*s.body.length))];const baseX=part?.position.x??s.x,baseZ=part?.position.z??s.z;const a=Math.random()*Math.PI*2,r=.8+Math.random()*2.2;food(baseX+Math.cos(a)*r,baseZ+Math.sin(a)*r,true)}}let deathKiller=null,deathShowUntil=0,deathTimer=null;function finish(killer=null){if(!active)return;dropDeathFood(me);active=false;$('mobile').classList.add('hide');deathKiller=killer;deathShowUntil=killer?performance.now()+3000:0;if(deathTimer)clearTimeout(deathTimer);if(killer){camera.position.set(killer.x,9,killer.z+11);camera.lookAt(killer.x,0,killer.z);deathTimer=setTimeout(()=>{deathKiller=null;$('result').textContent='Pontuação: '+points;$('end').classList.remove('hide')},3000)}else{$('result').textContent='Pontuação: '+points;$('end').classList.remove('hide')}}
