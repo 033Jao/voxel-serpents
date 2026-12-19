@@ -23,8 +23,8 @@ const skinLooks=[{accent:0xffb04a,eye:0xfff0b0,crest:0xff5738},{accent:0x8eeaff,
   const head=new T.Mesh(new T.SphereGeometry(.5,10,8),skin);
   head.scale.set(.92,.88,.72);head.position.set(0,.92,0);
   head.castShadow=true;head.receiveShadow=true;avatar.add(head);
-  const canvas=document.createElement("canvas");canvas.width=canvas.height=64;
-  const ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=256;
+  const ctx=canvas.getContext("2d");ctx.scale(4,4);ctx.imageSmoothingEnabled=true;
   // Cada rosto recebe silhueta, franja, olhos e expressão próprios.
   const px=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
   const blockHair=(blocks,color)=>blocks.forEach(([x,y,w,h])=>px(x,y,w,h,color));
@@ -56,14 +56,25 @@ const skinLooks=[{accent:0xffb04a,eye:0xfff0b0,crest:0xff5738},{accent:0x8eeaff,
     for(const x of [15,37]){px(x-1,30,14,4,p.hair);px(x+1,35,11,10,"#fff9e8");px(x+3,35,7,9,p.eye);px(x+5,36,4,7,"#39220b");px(x+3,35,3,3,"#fff");}
     px(27,48,10,3,"#985b35");px(29,51,6,1,"#fff0d8");px(11,44,7,3,"#eaa17a");px(46,44,7,3,"#eaa17a");
   }
-  const faceTex=new T.CanvasTexture(canvas);faceTex.magFilter=T.NearestFilter;faceTex.minFilter=T.NearestFilter;faceTex.generateMipmaps=false;
+  const faceTex=new T.CanvasTexture(canvas);faceTex.magFilter=T.LinearFilter;faceTex.minFilter=T.LinearMipmapLinearFilter;faceTex.generateMipmaps=true;
   const face=new T.Mesh(new T.PlaneGeometry(.92,.88),new T.MeshBasicMaterial({map:faceTex,transparent:true,alphaTest:.02}));
   face.position.set(0,.92,.366);avatar.add(face);
   // Cabelo com volume arredondado e mechas pontudas tridimensionais.
   const cap=new T.Mesh(new T.SphereGeometry(.49,12,9),hair);cap.scale.set(1.08,.55,.86);cap.position.set(0,1.31,-.08);cap.castShadow=true;avatar.add(cap);
   function spike(x,y,z,r,h,mat,rot=0){const q=new T.Mesh(new T.ConeGeometry(r,h,5),mat);q.position.set(x,y,z);q.rotation.z=rot;q.castShadow=true;avatar.add(q)}
-  spike(-.3,1.42,-.08,.22,.48,hair,-.45);spike(-.02,1.51,-.08,.2,.56,hair,.05);spike(.27,1.43,-.08,.22,.48,hair,.5);
-  spike(-.16,1.48,.13,.105,.3,hairHi,-.35);spike(.15,1.45,.14,.1,.26,hairHi,.35);
+  if(skinIndex===0){
+    spike(-.34,1.38,-.12,.23,.56,hair,-.72);spike(-.08,1.53,-.1,.2,.68,hair,-.18);spike(.2,1.48,-.1,.22,.62,hair,.42);
+    spike(-.2,1.5,.16,.11,.34,hairHi,-.48);spike(.16,1.46,.17,.1,.3,hairHi,.42);
+  }else if(skinIndex===1){
+    spike(-.39,1.18,.12,.16,.46,hair,-.08);spike(.39,1.18,.12,.16,.46,hair,.08);
+    spike(-.22,1.42,.08,.18,.34,hair,.18);spike(.04,1.48,.1,.24,hair,.0);spike(.25,1.4,.16,.32,hair,-.25);spike(-.08,1.5,.19,.22,hairHi,.05);
+  }else if(skinIndex===2){
+    spike(-.42,1.27,.1,.17,.55,hair,-.1);spike(-.18,1.45,.08,.2,.5,hair,-.5);
+    spike(.12,1.49,-.08,.2,.46,hair,.1);spike(.38,1.35,-.08,.17,.4,hair,.7);spike(.12,1.2,.2,.13,.48,hairHi,.65);
+  }else{
+    spike(-.34,1.34,-.08,.18,.42,hair,-.6);spike(-.16,1.52,-.08,.2,.58,hair,-.2);
+    spike(.06,1.62,-.08,.19,.68,hair,.08);spike(.29,1.48,-.08,.2,.54,hair,.5);spike(.02,1.49,.16,.1,.32,hairHi,.05);
+  }
   // Enfeites de personagem e pequenas escamas na lateral da cabeça.
   cube(avatar,.16,.24,.16,trim,-.5,.86,.02);
   cube(avatar,.16,.24,.16,trim,.5,.86,.02);
