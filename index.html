@@ -69,13 +69,26 @@ const skinLooks=[{accent:0xffb04a,eye:0xfff0b0,crest:0xff5738},{accent:0x8eeaff,
   cube(avatar,.16,.24,.16,trim,.5,.86,.02);
   cube(avatar,.12,.12,.12,accent,-.42,.58,.25);
   cube(avatar,.12,.12,.12,accent,.42,.58,.25);
-  // Corpo serpentino contínuo: placas claras ventrais e escamas laterais.
+  // Corpo orgânico e arredondado, com barriga e escamas integradas.
   const body=[];
+  const bodyGeo=new T.SphereGeometry(1,18,14);
+  const bellyGeo=new T.SphereGeometry(1,14,10);
   for(let i=0;i<12;i++){
-    const b=new T.Mesh(box,i%3===0?accent:m);b.scale.set(.94,.72,.94);b.castShadow=true;b.receiveShadow=true;group.add(b);
-    cube(b,.68,.38,.09,belly,0,-.08,.45);
-    cube(b,.18,.14,.08,accent,-.34,.18,.43);
-    cube(b,.18,.14,.08,accent,.34,.18,.43);
+    const taper=1-i*.035;
+    const b=new T.Mesh(bodyGeo,i%4===0?accent:m);
+    b.scale.set(.57*taper,.39*taper,.68*taper);
+    b.castShadow=true;b.receiveShadow=true;group.add(b);
+    const plate=new T.Mesh(bellyGeo,belly);
+    plate.scale.set(.39*taper,.115*taper,.49*taper);
+    plate.position.set(0,-.255*taper,.035);
+    plate.castShadow=true;b.add(plate);
+    const left=new T.Mesh(bellyGeo,accent);
+    left.scale.set(.105*taper,.085*taper,.28*taper);
+    left.position.set(-.43*taper,.075*taper,0);
+    b.add(left);
+    const right=left.clone();
+    right.position.x=.43*taper;
+    b.add(right);
     body.push(b);
   }
   const s={group,avatar,body,x,z,a:player?0:Math.random()*6.28,path:[],player,speed:player?7:4.5,ai:Math.random()*6,skinIndex};
