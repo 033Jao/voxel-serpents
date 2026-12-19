@@ -20,7 +20,9 @@ const skinLooks=[{accent:0xffb04a,eye:0xfff0b0,crest:0xff5738},{accent:0x8eeaff,
   const avatar=new T.Group();group.add(avatar);
   function cube(parent,w,h,d,mat,x,y,z){const o=new T.Mesh(new T.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
   // Cabeça de anime original, sem pescoço ou anatomia humana.
-  cube(avatar,.92,.88,.72,skin,0,.92,0);
+  const head=new T.Mesh(new T.SphereGeometry(.5,10,8),skin);
+  head.scale.set(.92,.88,.72);head.position.set(0,.92,0);
+  head.castShadow=true;head.receiveShadow=true;avatar.add(head);
   const canvas=document.createElement("canvas");canvas.width=canvas.height=32;
   const ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
   const px=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
