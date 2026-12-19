@@ -85,7 +85,7 @@ const skinLooks=[{accent:0xffb04a,eye:0xfff0b0,crest:0xff5738},{accent:0x8eeaff,
   const bodyGeo=new T.SphereGeometry(1,18,14);
   const bellyGeo=new T.SphereGeometry(1,14,10);
   for(let i=0;i<12;i++){
-    const taper=1-i*.035;
+    const taper=1;
     const b=new T.Mesh(bodyGeo,i%4===0?accent:m);
     b.scale.set(.57*taper,.39*taper,.68*taper);
     b.castShadow=true;b.receiveShadow=true;group.add(b);
@@ -110,7 +110,7 @@ const skinLooks=[{accent:0xffb04a,eye:0xfff0b0,crest:0xff5738},{accent:0x8eeaff,
 let me,bots=[],active=false,points=0,angle=0,boost=false;const $=id=>document.getElementById(id);function reset(){snakes.forEach(s=>scene.remove(s.group));snakes.length=0;me=snake(0,0,[0xff684f,0x54cfff,0x8759d8,0xffc447][selectedSkin],true,selectedSkin);me.shieldUntil=performance.now()+3000;me.shieldMesh.visible=true;bots=[];for(let i=0;i<6;i++)bots.push(snake((Math.random()-.5)*65,(Math.random()-.5)*65,colors[i+1],false,i%4));points=0;$('score').textContent='0';$('size').textContent='12 BLOCOS';$('rank').textContent='#1'}
 function grow(s){
   // Novos segmentos usam a mesma geometria orgânica dos segmentos iniciais.
-  const i=s.body.length, taper=Math.max(.38,1-i*.035);
+  const i=s.body.length, taper=1;
   const b=new T.Mesh(new T.SphereGeometry(1,18,14),s.body[0].material);
   b.scale.set(.57*taper,.39*taper,.68*taper);
   b.castShadow=true;b.receiveShadow=true;s.group.add(b);
