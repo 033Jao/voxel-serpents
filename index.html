@@ -23,37 +23,33 @@ const skinLooks=[{accent:0xffb04a,eye:0xfff0b0,crest:0xff5738},{accent:0x8eeaff,
   const head=new T.Mesh(new T.SphereGeometry(.5,10,8),skin);
   head.scale.set(.92,.88,.72);head.position.set(0,.92,0);
   head.castShadow=true;head.receiveShadow=true;avatar.add(head);
-  const canvas=document.createElement("canvas");canvas.width=canvas.height=32;
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=64;
   const ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
+  // Retrato pixel-art com contorno arredondado, bochechas e olhos expressivos.
+  ctx.fillStyle=p.shadow;ctx.beginPath();ctx.ellipse(32,34,25,28,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=p.skin;ctx.beginPath();ctx.ellipse(32,31,23,26,0,0,Math.PI*2);ctx.fill();
   const px=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
-  px(5,5,22,23,p.skin);px(4,10,2,12,p.shadow);px(26,10,2,12,p.shadow);
-  px(7,25,18,4,p.shadow);px(9,27,14,2,"#f4b6ad");
-  // Olhos grandes com íris, pupila, brilho e delineado pixelado.
-  for(const ex of [8,19]){
-    px(ex-1,13,6,2,p.hair);px(ex,15,5,7,"#fff8f4");
-    px(ex+1,15,3,7,p.eye);px(ex+2,16,2,5,"#22213b");
-    px(ex+1,15,2,2,"#ffffff");px(ex+3,20,1,1,"#ffffff");
-    px(ex-1,14,6,1,p.hair);
+  px(12,14,40,7,p.hair);px(10,18,8,15,p.hair);px(46,17,8,17,p.hair);
+  px(15,22,13,3,p.hair);px(36,21,13,3,p.hair);
+  // Olhos grandes, com brilho em blocos.
+  for(const ex of [17,38]){
+    px(ex-2,29,14,3,p.hair);px(ex,32,10,12,"#fff9f5");
+    px(ex+2,32,6,11,p.eye);px(ex+4,34,3,8,"#242039");
+    px(ex+2,32,3,3,"#ffffff");px(ex+7,39,2,2,"#ffffff");
   }
-  px(14,23,4,1,"#9e5663");px(15,24,2,1,"#fff0e8");
-  px(6,22,3,2,"#ef9eae");px(23,22,3,2,"#ef9eae");
-  // Franja assimétrica em blocos, com mechas de cor secundária.
-  px(4,4,24,6,p.hair);px(5,8,5,8,p.hair);px(11,7,5,7,p.hair);
-  px(17,6,5,8,p.hair);px(23,8,5,9,p.hair);
-  px(8,7,3,5,p.hairHi);px(15,6,3,5,p.hairHi);px(22,8,2,5,p.hairHi);
-  px(5,2,7,4,p.hair);px(12,1,8,5,p.hair);px(20,3,7,4,p.hair);
+  px(27,47,10,2,"#a65d6b");px(29,49,6,2,"#fff0e8");
+  px(11,43,7,4,"#f0a1ae");px(46,43,7,4,"#f0a1ae");
+  // Franja assimétrica e reflexos de cor.
+  px(12,10,14,9,p.hair);px(25,7,15,12,p.hair);px(39,11,13,9,p.hair);
+  px(17,13,6,7,p.hairHi);px(31,9,5,8,p.hairHi);px(44,13,5,7,p.hairHi);
   const faceTex=new T.CanvasTexture(canvas);faceTex.magFilter=T.NearestFilter;faceTex.minFilter=T.NearestFilter;faceTex.generateMipmaps=false;
   const face=new T.Mesh(new T.PlaneGeometry(.92,.88),new T.MeshBasicMaterial({map:faceTex,transparent:true,alphaTest:.02}));
   face.position.set(0,.92,.366);avatar.add(face);
-  // Cabelo tridimensional em mechas grandes, como na arte de referência.
-  cube(avatar,1.02,.2,.78,hair,0,1.38,-.04);
-  cube(avatar,.24,.42,.7,hair,-.38,1.15,-.02);
-  cube(avatar,.24,.38,.7,hair,.38,1.14,-.02);
-  cube(avatar,.24,.38,.3,hair,-.3,1.52,-.12);
-  cube(avatar,.24,.46,.3,hair,.02,1.58,-.13);
-  cube(avatar,.24,.36,.3,hair,.31,1.5,-.1);
-  cube(avatar,.12,.26,.18,hairHi,-.16,1.52,.12);
-  cube(avatar,.12,.2,.18,hairHi,.15,1.48,.12);
+  // Cabelo com volume arredondado e mechas pontudas tridimensionais.
+  const cap=new T.Mesh(new T.SphereGeometry(.49,12,9),hair);cap.scale.set(1.08,.55,.86);cap.position.set(0,1.31,-.08);cap.castShadow=true;avatar.add(cap);
+  function spike(x,y,z,r,h,mat,rot=0){const q=new T.Mesh(new T.ConeGeometry(r,h,5),mat);q.position.set(x,y,z);q.rotation.z=rot;q.castShadow=true;avatar.add(q)}
+  spike(-.3,1.42,-.08,.22,.48,hair,-.45);spike(-.02,1.51,-.08,.2,.56,hair,.05);spike(.27,1.43,-.08,.22,.48,hair,.5);
+  spike(-.16,1.48,.13,.105,.3,hairHi,-.35);spike(.15,1.45,.14,.1,.26,hairHi,.35);
   // Enfeites de personagem e pequenas escamas na lateral da cabeça.
   cube(avatar,.16,.24,.16,trim,-.5,.86,.02);
   cube(avatar,.16,.24,.16,trim,.5,.86,.02);
