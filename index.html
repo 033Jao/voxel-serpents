@@ -11,33 +11,48 @@ const skinLooks=[{accent:0xffb04a,eye:0xfff0b0,crest:0xff5738},{accent:0x8eeaff,
   let group=new T.Group();scene.add(group);
   let look=skinLooks[skinIndex%4],m=material(c,.28),accent=material(look.accent,.38);
   const palettes=[
-    {skin:0xf2c5a2,hair:0xff633d,trim:0xffb34f},
-    {skin:0xf3d8c2,hair:0x9deaff,trim:0xb8f5ff},
-    {skin:0xd9b7a2,hair:0x29243d,trim:0xb28aff},
-    {skin:0xf1c9a4,hair:0xffd65e,trim:0xffa51f}
+    {skin:"#f2c5a2",hair:"#ff633d",trim:"#ffb34f",shadow:"#bd765f"},
+    {skin:"#f3d8c2",hair:"#9deaff",trim:"#b8f5ff",shadow:"#bd8f83"},
+    {skin:"#d9b7a2",hair:"#29243d",trim:"#b28aff",shadow:"#946c67"},
+    {skin:"#f1c9a4",hair:"#ffd65e",trim:"#ffa51f",shadow:"#bb8060"}
   ];
   const p=palettes[skinIndex%4],skin=material(p.skin,.08),hair=material(p.hair,.32),trim=material(p.trim,.42);
   const avatar=new T.Group();group.add(avatar);
   function cube(parent,w,h,d,mat,x,y,z){let o=new T.Mesh(new T.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
-  // Cabeça de personagem anime, sem tronco ou membros: ela nasce diretamente do corpo da serpente.
-  cube(avatar,.78,.78,.62,skin,0,.88,0);
-  // Cabelo em mechas voxel e franja.
-  cube(avatar,.84,.22,.68,hair,0,1.27,-.015);
-  cube(avatar,.2,.4,.62,hair,-.3,1.08,-.015);
-  cube(avatar,.2,.4,.62,hair,.3,1.08,-.015);
-  cube(avatar,.3,.28,.3,hair,-.25,1.36,.02);
-  cube(avatar,.3,.22,.3,hair,.08,1.4,.02);
-  cube(avatar,.22,.18,.28,hair,.28,1.34,.02);
-  // Olhos, sobrancelhas e boca voltados para a direção de movimento (+Z).
-  for(const side of [-1,1]){
-    cube(avatar,.2,.09,.07,trim,side*.19,1.04,.322);
-    cube(avatar,.13,.17,.07,material(look.eye,.7),side*.19,.91,.337);
-    cube(avatar,.055,.12,.035,black,side*.19,.91,.378);
-    cube(avatar,.22,.08,.12,hair,side*.2,1.17,.27);
+  // Cabeça voxel com retrato pixel-art frontal.
+  cube(avatar,.82,.82,.64,skin,0,.88,0);
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=16;
+  const ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
+  const px=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+  // Silhueta do rosto, orelhas e sombra inferior.
+  px(4,2,8,12,p.skin);px(3,5,1,4,p.shadow);px(12,5,1,4,p.shadow);
+  px(5,12,6,2,p.shadow);
+  // Olhos grandes de anime, com brilho em pixels.
+  for(const ex of [5,10]){
+    px(ex,7,2,2,"#fff4e8");px(ex,7,2,3,"#fff4e8");
+    px(ex,7,1,3,look.eye===0xfff0b0?"#ffb34f":look.eye===0xe9ffff?"#46bde8":look.eye===0xf0d9ff?"#9b69e8":"#e89b24");
+    px(ex,8,1,2,"#172033");px(ex,7,1,1,"#ffffff");
   }
-  cube(avatar,.16,.035,.035,material(0x713d43),0,.7,.326);
-  // Pequenas placas laterais fazem a transição entre a cabeça e o corpo escamado.
-  cube(avatar,.72,.16,.54,m,0,.48,-.05);
+  px(4,6,3,1,p.hair);px(9,6,3,1,p.hair);
+  px(6,11,4,1,"#9b4f59");px(7,11,2,1,"#fff0df");
+  px(4,10,1,1,"#e99591");px(11,10,1,1,"#e99591");
+  // Franja colorida atravessando a testa.
+  px(4,2,8,2,p.hair);px(4,3,2,3,p.hair);px(7,3,2,2,p.hair);px(10,3,2,3,p.hair);
+  px(6,4,2,2,p.trim);px(9,4,1,2,p.trim);
+  const faceTex=new T.CanvasTexture(canvas);faceTex.magFilter=T.NearestFilter;faceTex.minFilter=T.NearestFilter;faceTex.generateMipmaps=false;
+  const face=new T.Mesh(new T.PlaneGeometry(.82,.82),new T.MeshBasicMaterial({map:faceTex,transparent:true,alphaTest:.05}));
+  face.position.set(0,.88,.326);avatar.add(face);
+  // Cabelo em mechas e pontas quadradas, como sprite de anime em pixel art.
+  cube(avatar,.9,.2,.7,hair,0,1.31,-.015);
+  cube(avatar,.22,.38,.66,hair,-.32,1.1,-.015);
+  cube(avatar,.22,.36,.66,hair,.32,1.1,-.015);
+  cube(avatar,.25,.3,.32,hair,-.27,1.48,-.01);
+  cube(avatar,.22,.26,.3,hair,.02,1.52,-.01);
+  cube(avatar,.22,.3,.3,hair,.29,1.46,-.01);
+  cube(avatar,.18,.18,.25,trim,-.13,1.43,.13);
+  cube(avatar,.14,.22,.22,trim,.18,1.4,.13);
+  // Corpo serpentino sem braços, pernas ou tronco humano.
+  cube(avatar,.7,.18,.55,m,0,.46,-.04);
   let body=[];
   for(let i=0;i<12;i++){let b=new T.Mesh(box,i%3===0?accent:m);b.scale.set(.88,.66,.88);b.castShadow=true;group.add(b);body.push(b)}
   let s={group,avatar,body,x,z,a:player?0:Math.random()*6.28,path:[],player,speed:player?7:4.5,ai:Math.random()*6,skinIndex};
